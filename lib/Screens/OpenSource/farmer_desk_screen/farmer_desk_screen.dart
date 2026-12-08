@@ -104,7 +104,13 @@ class _FarmerDeskScreenState extends State<FarmerDeskScreen> {
                     child: Center(
                       child: Marquee(
                         text: newsList
-                            .map((item) => "${item.listName} : ${item.message}")
+                            .map((item) {
+                              final cleanMsg = (item.message ?? '')
+                                  .split(RegExp(r'[\r\n]'))
+                                  .first
+                                  .trim();
+                              return "${item.listName} : $cleanMsg";
+                            })
                             .join(", "),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,

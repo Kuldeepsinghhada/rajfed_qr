@@ -175,8 +175,8 @@ class _CropCalculaterScreenState extends State<CropCalculaterScreen> {
       if (response.status) {
         // Handle success (show result, update UI, etc.)
         YieldMaster? yieldMaster = response.data;
-        double? maxSell =
-            (yieldMaster?.yieldRate ?? 0) * int.parse(_searchController.text);
+        double hectare = double.tryParse(_searchController.text.trim()) ?? 0.0;
+        double? maxSell = (yieldMaster?.yieldRate ?? 0) * hectare;
         maxSell = (maxSell > 40 ? 40 : maxSell);
         showMaxSellDialog(context, maxSell);
       } else {
@@ -227,10 +227,12 @@ class _CropCalculaterScreenState extends State<CropCalculaterScreen> {
                       TextFormField(
                         focusNode: _focusNode,
                         controller: _searchController,
-                        keyboardType: TextInputType.number, // Numeric keyboard
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true), // Numeric keyboard with decimal
                         inputFormatters: [
-                          FilteringTextInputFormatter
-                              .digitsOnly, // Restricts to numbers only
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d*\.?\d*'),
+                          ),
                         ],
                         maxLength: 8,
                         style: TextStyle(fontWeight: FontWeight.w600),
@@ -250,6 +252,10 @@ class _CropCalculaterScreenState extends State<CropCalculaterScreen> {
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return "Please enter hectare";
+                          }
+                          final parsed = double.tryParse(value.trim());
+                          if (parsed == null || parsed <= 0) {
+                            return "Please enter a valid hectare";
                           }
                           return null;
                         },
@@ -425,7 +431,12 @@ class _CropCalculaterScreenState extends State<CropCalculaterScreen> {
 /// Call this function where आप dialog दिखाना चाहते हैं:
 /// showMaxSellDialog(context, maxSell);
 Future<void> showMaxSellDialog(BuildContext context, double? maxSell) {
-  final message = "आपकी अधिकतम तुलन क्षमता ${maxSell?.toInt()} QTL है";
+  final formattedMaxSell = maxSell == null
+      ? '0'
+      : (maxSell % 1 == 0
+          ? maxSell.toInt().toString()
+          : maxSell.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), ''));
+  final message = "आपकी अधिकतम तुलन क्षमता $formattedMaxSell QTL है";
 
   return showGeneralDialog(
     context: context,

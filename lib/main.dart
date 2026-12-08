@@ -1,4 +1,7 @@
+import 'dart:io' show SecurityContext, TlsException;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:rajfed_qr/APIService/shared_preference_helper.dart';
 import 'package:rajfed_qr/Screens/Incharge/incharge_dashboard/incharge_dashboard_screen.dart';
 import 'package:rajfed_qr/Screens/Operator/OperatorDashboard/operator_dashboard.dart';
@@ -6,6 +9,7 @@ import 'package:rajfed_qr/Screens/Warehouse/warehouse_dashboard.dart';
 import 'package:rajfed_qr/Screens/Warehouse/warehouse_manager_screen.dart';
 import 'package:upgrader/upgrader.dart';
 import 'Screens/Admin/admin_home_screen.dart';
+import 'package:rajfed_qr/AadhaarAuth/aadhaar_auth_screen.dart';
 import 'package:rajfed_qr/Screens/Registration/screens/information_page.dart';
 import 'package:rajfed_qr/Screens/Registration/screens/jan_aadhar_page.dart';
 import 'package:rajfed_qr/Screens/Registration/screens/farmer_detail_page.dart';
@@ -14,8 +18,33 @@ import 'Screens/OpenSource/farmer_desk_screen/farmer_desk_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+/// Loads DigiCert TLS RSA4096 Root G5 into [SecurityContext.defaultContext]
+/// so Android 13 and older devices trust certificates chained to the G5 root.
+Future<void> _loadBundledRootCerts() async {
+  if (kIsWeb) return;
+  try {
+    final certData = await rootBundle.load(
+      'assets/certs/digicert_tls_rsa4096_root_g5.pem',
+    );
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      certData.buffer.asUint8List(
+        certData.offsetInBytes,
+        certData.lengthInBytes,
+      ),
+    );
+  } on TlsException catch (e) {
+    final msg = e.osError?.message ?? e.message;
+    if (!msg.contains('CERT_ALREADY_IN_HASH_TABLE')) {
+      debugPrint('TLS root cert load warning: $e');
+    }
+  } catch (e) {
+    debugPrint('Failed to load bundled root cert: $e');
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _loadBundledRootCerts();
 
   // App default initial route should be FarmerDeskScreen
   Widget initialRoute = FarmerDeskScreen();
@@ -95,6 +124,7 @@ class MyApp extends StatelessWidget {
         JanAadharPage.routeName: (ctx) => const JanAadharPage(),
         FarmerDetailPage.routeName: (ctx) => const FarmerDetailPage(),
         BataidarPage.routeName: (ctx) => const BataidarPage(),
+        AadhaarAuthScreen.routeName: (ctx) => const AadhaarAuthScreen(),
       },
       home: UpgradeAlert(
         upgrader: Upgrader(durationUntilAlertAgain: Duration.zero),

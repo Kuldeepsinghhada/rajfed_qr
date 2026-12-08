@@ -43,4 +43,8 @@ class APIEndPoint {
   // PACS Detail
   static String updatePacsMaster = "UpdatePacsMaster";
   static String getPacsStatus = "GetPacsStatus";
+
+  // Aadhaar Authentication (Mobile SDK Backend Proxy)
+  static String aadhaarPrepareRequest = "Aadhaar/PrepareAuthRequest";
+  static String aadhaarVerifyResponse = "Aadhaar/VerifySdkResponse";
 }

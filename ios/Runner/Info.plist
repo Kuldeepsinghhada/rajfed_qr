@@ -36,6 +36,21 @@
 	<string>Location permission is required to capture warehouse coordinates.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location permission is required to capture warehouse coordinates.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>FaceRDLib</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>DOITCGenericFaceAuth</string>
+			</array>
+		</dict>
+	</array>
+	<key>AadhaarSDK_FaceRDCallbackScheme</key>
+	<string>DOITCGenericFaceAuth</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

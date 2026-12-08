@@ -44,10 +44,7 @@ class _RegistrationWebViewScreenState extends State<RegistrationWebViewScreen> {
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
-          if (_isLoading)
-            const LinearProgressIndicator(
-              minHeight: 3,
-            ),
+          if (_isLoading) const LinearProgressIndicator(minHeight: 3),
         ],
       ),
     );
